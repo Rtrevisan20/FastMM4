@@ -13,7 +13,7 @@ DLL externos.
 
 ## Versão atual
 
-4.995 (SemVer `4.995.0`)
+4.995.1
 
 ## Uso (Delphi)
 

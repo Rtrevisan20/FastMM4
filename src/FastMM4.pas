@@ -1,6 +1,6 @@
 (*
 
-Fast Memory Manager 4.995
+Fast Memory Manager 4.995.1
 
 Description:
  A fast replacement memory manager for Embarcadero Delphi Win32 applications
@@ -884,6 +884,10 @@ Change log:
   - Use the Winapi.Windows unit under Delphi XE2 and later, so that no unit
     scope names are needed on the command line.
   - Added the constants that were missing from the translations.
+   Version 4.995.1 (22 December 2026)
+  - No changes to the memory manager itself.
+  - The Delphi replacement borlndmm.dll project refers to the "src" folder.
+  - Moved the precompiled binaries from the repository to GitHub Releases.
 
 *)
 
@@ -1204,7 +1208,7 @@ interface
 {-------------------------Public constants-----------------------------}
 const
   {The current version of FastMM}
-  FastMMVersion = '4.995';
+  FastMMVersion = '4.995.1';
   {The number of small block types}
 {$ifdef Align16Bytes}
   NumSmallBlockTypes = 46;

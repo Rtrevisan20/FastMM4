@@ -4,7 +4,7 @@
 
 | Versão | Status |
 |--------|--------|
-| 4.995.0 | Suportada (última) |
+| 4.995.x | Suportada (última) |
 | 4.994.0 e anteriores | Não suportadas (sem correções de segurança) |
 
 ## Divulgação responsável

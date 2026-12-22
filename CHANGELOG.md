@@ -1,6 +1,8 @@
 # Changelog — FastMM4
 
-## Não lançado
+## 4.995.1 (22 December 2026)
+
+O gerenciador de memória em si não mudou nesta versão.
 
 - O projeto Delphi da `BorlndMM.dll` aponta para `src/` e compila sem configurar
   o search path.
@@ -8,6 +10,7 @@
   [GitHub Releases](https://github.com/Rtrevisan20/FastMM4/releases/tag/precompiled-1).
 - O demo `Replacement borlndmm DLL` tem um `build.bat` que compila a própria
   `BorlndMM.dll`.
+- As releases trazem as DLLs de FullDebugMode e o arquivo `SHA256SUMS.txt`.
 
 ## 4.995.0 (22 December 2026)
 
