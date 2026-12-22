@@ -991,6 +991,15 @@ interface
   {$undef UseCustomVariableSizeMoveRoutines}
 {$endif}
 
+{The 32-bit assembly language routines return from several places without
+ removing the stack frame that FPC creates for them, so they crash under FPC.
+ Use the Pascal versions instead, as is already the case for 64-bit Linux.}
+{$ifdef fpc}
+  {$ifdef 32Bit}
+    {$undef ASMVersion}
+  {$endif}
+{$endif}
+
 {On LLVM targets, a plain store does not provide the ordering required when
  releasing a lock. Use an atomic store with release semantics to ensure all
  preceding writes are visible before the lock is released.}
