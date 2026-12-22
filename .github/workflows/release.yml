@@ -9,6 +9,8 @@ jobs:
   release:
     name: Create GitHub Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,6 +29,11 @@ jobs:
       - name: Validate FastMMVersion matches tag
         run: |
           CODE_VERSION=$(grep "FastMMVersion = '" src/FastMM4.pas | sed "s/.*'\(.*\)'.*/\1/")
+          # FastMMVersion may omit a zero patch number: 4.994 means 4.994.0
+          case "$CODE_VERSION" in
+            *.*.*) ;;
+            *) CODE_VERSION="$CODE_VERSION.0" ;;
+          esac
           TAG_VERSION=${{ steps.version.outputs.version }}
           echo "Code version: $CODE_VERSION"
           echo "Tag version: $TAG_VERSION"

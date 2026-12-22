@@ -8,71 +8,114 @@ on:
 
 jobs:
   fpc-build:
-    name: FPC build and smoke test
+    name: FPC build and tests (${{ matrix.platform }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        fpc: [ "3.2.2", "3.3.1" ]
-        target: [ i386-linux, x86_64-linux ]
+        platform: [ linux/amd64, linux/386 ]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install FPC
-        uses: graemeg/setup-fpc@v1
-        with:
-          fpc-version: ${{ matrix.fpc }}
-          fpc-target: ${{ matrix.target }}
-
-      - name: Show FPC version
-        run: fpc -iV && fpc -iT
-
-      - name: Compile FastMM4 (smoke test)
+      # Not built here:
+      # - tests/security/MediumSafeUnlinkingTest.dpr needs
+      #   FastMMTestMediumSafeUnlinking, which FastMM4 does not have.
+      # - FastMM4RegressionTest.dpr and FastMM4StressTest.dpr use Delphi unit
+      #   names (System.SysUtils) that FPC 3.2.2 does not have.
+      - name: Write test script
         run: |
-          fpc -Mobjfpc -Sh -Sg -Fi src src/FastMM4.pas
-
-      - name: Compile smoke test program
-        run: |
-          cat > /tmp/smoke_test.pp <<'EOF'
+          cat > fpc_tests.sh <<'EOF'
+          set -u
+          mkdir -p /tmp/out
+          cat > /tmp/out/SmokeTest.pp <<'PASCAL'
           program SmokeTest;
           uses FastMM4, SysUtils;
-          var P: Pointer; S: string; A: array of Integer; I: Integer;
+          var
+            P: PByte;
+            S: string;
+            I: Integer;
+            Garbage, Pin: Pointer;
           begin
-            try
-              WriteLn('FastMMVersion=', FastMMVersion);
-              GetMem(P, 1024);
-              ReallocMem(P, 4096);
-              FreeMem(P);
-              S := StringOfChar('x', 10000);
-              SetLength(A, 1000);
-              for I := 0 to High(A) do A[I] := I;
-              SetLength(A, 0);
-              WriteLn('OK len=', Length(S));
-            except
-              on E: Exception do
-              begin
-                WriteLn('FAIL ', E.ClassName, ': ', E.Message);
-                Halt(1);
-              end;
-            end;
+            WriteLn('FastMMVersion=', FastMMVersion);
+            GetMem(P, 1024);
+            FillChar(P^, 1024, 7);
+            ReallocMem(P, 4096);
+            for I := 0 to 1023 do
+              if P[I] <> 7 then
+                Halt(2);
+            FreeMem(P);
+            P := AllocMem(5000);
+            for I := 0 to 4999 do
+              if P[I] <> 0 then
+                Halt(3);
+            FreeMem(P);
+            {AllocMem of a large block that reuses freed memory. The first
+             FreeMem makes glibc keep blocks of this size in the heap, and Pin
+             stops it from returning the garbage to the system.}
+            GetMem(Garbage, 4000000);
+            FreeMem(Garbage);
+            GetMem(Garbage, 2000000);
+            GetMem(Pin, 2000000);
+            FillChar(Garbage^, 2000000, $AA);
+            FreeMem(Garbage);
+            P := AllocMem(1995000);
+            for I := 0 to 1994999 do
+              if P[I] <> 0 then
+                Halt(4);
+            FreeMem(P);
+            FreeMem(Pin);
+            S := StringOfChar('x', 10000);
+            WriteLn('OK len=', Length(S));
           end.
+          PASCAL
+
+          FAILED=0
+          run_test() {
+            NAME=$1
+            SOURCE=$2
+            shift 2
+            echo "=== $NAME"
+            mkdir -p "/tmp/out/$NAME"
+            if ! fpc -B -Fusrc -Fisrc "-FU/tmp/out/$NAME" "-o/tmp/out/$NAME/test" "$@" "$SOURCE" > "/tmp/out/$NAME.log" 2>&1; then
+              cat "/tmp/out/$NAME.log"
+              echo "::error::$NAME does not compile"
+              FAILED=1
+            elif ! timeout 120 "/tmp/out/$NAME/test"; then
+              echo "::error::$NAME failed"
+              FAILED=1
+            fi
+          }
+
+          fpc -iVTPTO
+          run_test SmokeTest /tmp/out/SmokeTest.pp -Mobjfpc -Sh
+          run_test IntegerOverflowTest tests/security/IntegerOverflowTest.dpr -Mdelphi
+          run_test FpuStackTest tests/security/FpuStackTest.dpr -Mdelphi
+          exit $FAILED
           EOF
-          fpc -Mobjfpc -Sh -Sg -Fi src -o/tmp/smoke_test /tmp/smoke_test.pp
-          /tmp/smoke_test
 
-      - name: Compile security tests (FPC)
+      - name: Compile and run tests
         run: |
-          fpc -Mobjfpc -Sh -Sg -Fi src -o/tmp/int_overflow tests/security/IntegerOverflowTest.dpr
-          /tmp/int_overflow
+          docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/work" -w /work debian:bookworm sh -c '
+            apt-get update -qq &&
+            apt-get install -y -qq --no-install-recommends fpc libc6-dev > /dev/null &&
+            sh fpc_tests.sh'
 
-      - name: Compile and run safe-unlinking test (FPC)
-        run: |
-          fpc -Mobjfpc -Sh -Sg -dMediumSafeUnlinkingTest -Fi src -o/tmp/safe_unlink tests/security/MediumSafeUnlinkingTest.dpr
-          /tmp/safe_unlink
+  static-checks:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Validate FastMMVersion against boss.json
         run: |
           CODE_VERSION=$(grep "FastMMVersion = '" src/FastMM4.pas | sed "s/.*'\(.*\)'.*/\1/")
+          # FastMMVersion may omit a zero patch number: 4.994 means 4.994.0
+          case "$CODE_VERSION" in
+            *.*.*) ;;
+            *) CODE_VERSION="$CODE_VERSION.0" ;;
+          esac
           BOSS_VERSION=$(grep '"version"' boss.json | sed "s/.*\"version\": \"\(.*\)\".*/\1/")
           echo "Code version: $CODE_VERSION"
           echo "Boss version: $BOSS_VERSION"
@@ -81,46 +124,29 @@ jobs:
             exit 1
           fi
 
-      - name: Validate translation constants against root FastMM4Messages.pas
+      - name: Validate translation constants against src/FastMM4Messages.pas
         run: |
           python3 - <<'PYEOF'
-          import re, sys, glob
+          import glob, re, sys
 
-          # Extract constants from root English messages
-          root_constants = {}
-          with open('src/FastMM4Messages.pas', 'r', encoding='utf-8', errors='ignore') as f:
-              content = f.read()
-          for m in re.finditer(r'(\w+)\s*=\s*''(.*?)'';', content):
-              root_constants[m.group(1)] = m.group(2)
-
-          print(f"Root FastMM4Messages.pas: {len(root_constants)} constants")
-
-          # Check each translation
-          failed = False
-          for path in sorted(glob.glob('Translations/*/FastMM4Messages.pas')):
-              trans_constants = {}
+          def constants(path):
               with open(path, 'r', encoding='utf-8', errors='ignore') as f:
-                  content = f.read()
-              for m in re.finditer(r'(\w+)\s*=\s*''(.*?)'';', content):
-                  trans_constants[m.group(1)] = m.group(2)
+                  return set(re.findall(r'^\s*(\w+)\s*=', f.read(), re.MULTILINE))
 
-              missing = set(root_constants.keys()) - set(trans_constants.keys())
+          root = constants('src/FastMM4Messages.pas')
+          print(f"src/FastMM4Messages.pas: {len(root)} constants")
+
+          failed = not root
+          for path in sorted(glob.glob('Translations/**/FastMM4Messages.pas', recursive=True)):
+              missing = sorted(root - constants(path))
               if missing:
                   failed = True
-                  print(f"FAIL {path}: missing {len(missing)} constants: {sorted(missing)[:10]}")
+                  print(f"::error::{path}: missing {len(missing)} constants: {missing}")
               else:
-                  print(f"OK   {path}: {len(trans_constants)} constants")
+                  print(f"OK   {path}")
 
-          if failed:
-              sys.exit(1)
+          sys.exit(1 if failed else 0)
           PYEOF
-
-  static-checks:
-    name: Static checks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
 
       - name: Check for prohibited tracked binaries
         run: |
