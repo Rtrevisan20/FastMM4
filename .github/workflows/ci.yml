@@ -8,12 +8,12 @@ on:
 
 jobs:
   fpc-build:
-    name: FPC build and tests (${{ matrix.platform }})
+    name: FPC build and tests (${{ matrix.arch }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        platform: [ linux/amd64, linux/386 ]
+        arch: [ amd64, i386 ]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -88,18 +88,27 @@ jobs:
           }
 
           fpc -iVTPTO
+          # Make sure that the requested architecture is the one being tested
+          case "$1-$(fpc -iTP)" in
+            amd64-x86_64|i386-i386) ;;
+            *) echo "::error::Wrong FPC target for $1"; exit 1 ;;
+          esac
           run_test SmokeTest /tmp/out/SmokeTest.pp -Mobjfpc -Sh
           run_test IntegerOverflowTest tests/security/IntegerOverflowTest.dpr -Mdelphi
           run_test FpuStackTest tests/security/FpuStackTest.dpr -Mdelphi
           exit $FAILED
           EOF
 
+      # The i386 packages run in a 64-bit container as well, because name
+      # resolution fails in 32-bit containers on the GitHub runners.
       - name: Compile and run tests
         run: |
-          docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/work" -w /work debian:bookworm sh -c '
+          docker run --rm -e ARCH=${{ matrix.arch }} -v "$PWD:/work" -w /work debian:bookworm sh -c '
+            dpkg --add-architecture "$ARCH" &&
             apt-get update -qq &&
-            apt-get install -y -qq --no-install-recommends fpc libc6-dev > /dev/null &&
-            sh fpc_tests.sh'
+            apt-get install -y -qq --no-install-recommends \
+              "fp-compiler-3.2.2:$ARCH" "fp-units-rtl-3.2.2:$ARCH" "libc6-dev:$ARCH" > /dev/null &&
+            sh fpc_tests.sh "$ARCH"'
 
   static-checks:
     name: Static checks
