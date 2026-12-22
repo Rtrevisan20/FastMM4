@@ -12,6 +12,9 @@ também compilam com Free Pascal estão em `tests/security/`.
 |---------|-----------|
 | `tests/FastMM4RegressionTest.dpr` | Teste de regressão funcional |
 | `tests/FastMM4StressTest.dpr` | Teste de stress multi-thread |
+| `tests/FastMM4DebugModeTest.dpr` | Testes do `FullDebugMode` |
+| `tests/FastMM4ReallocTest.dpr` | `ReallocMem` concorrente e sem memória disponível |
+| `tests/dll/DllUnloadTest.dpr` | Carrega e descarrega a `DllUnloadTestLib.dll` |
 
 ## Testes cobertos (Regressão)
 
@@ -67,6 +70,34 @@ Copy-Item "FullDebugMode DLL\Precompiled\FastMM_FullDebugMode.dll" $out
 ```
 
 Em Win64, use `dcc64` e `FastMM_FullDebugMode64.dll`.
+
+## Testes que dependem de opções
+
+Compile cada linha em Win32 e Win64, com `-D` e os defines indicados. Os que usam
+`FullDebugMode` ou `LogLockContention` precisam da DLL de FullDebugMode junto do
+executável.
+
+| Teste | Defines |
+|-------|---------|
+| `FastMM4DebugModeTest` | `FullDebugMode;LoadDebugDLLDynamically` |
+| `FastMM4ReallocTest` | nenhum |
+| `FastMM4ReallocTest` | `LogLockContention;NoMessageBoxes` |
+| `dll/DllUnloadTestLib` e `dll/DllUnloadTest` | nenhum |
+| `dll/DllUnloadTestLib` e `dll/DllUnloadTest` | `UseReleaseStack;NoMessageBoxes` |
+| `dll/DllUnloadTestLib` e `dll/DllUnloadTest` | `UseReleaseStack;NoMessageBoxes;AnotherMM` |
+
+Compile a DLL e o programa na mesma pasta de saída. `DllUnloadTest threads`
+repete o teste com 8 threads chamando a DLL.
+
+```powershell
+$out = "$env:TEMP\fastmm4-dll"; New-Item -ItemType Directory -Force $out | Out-Null
+$opts = '-B', '-CC', '-NSSystem;Winapi', '-DUseReleaseStack;NoMessageBoxes', '-Usrc', '-Isrc', "-E$out", "-NU$out"
+
+dcc32 @opts tests\dll\DllUnloadTestLib.dpr
+dcc32 @opts tests\dll\DllUnloadTest.dpr
+& "$out\DllUnloadTest.exe"
+& "$out\DllUnloadTest.exe" threads
+```
 
 ## Integração com CI
 

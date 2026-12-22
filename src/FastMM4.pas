@@ -3470,6 +3470,14 @@ end;
 {$ifdef _StackTracer}
 {------------------------Stack tracer---------------------------}
 
+{Clears a stack trace buffer before it is filled. The 64-bit version of
+ GetFrameBasedStackTrace does not clear the unused entries, so without this the
+ frames of an older call would remain after those of the current one.}
+procedure ClearStackTrace(var AStackTrace: TStackTrace);
+begin
+  FillChar(AStackTrace, SizeOf(AStackTrace), 0);
+end;
+
   {$ifndef LoadDebugDLLDynamically}
 
 {The stack trace procedure. The stack trace module is external since it may
@@ -4754,6 +4762,7 @@ begin
 {$ifdef LogLockContention}
   if LDidSleep then
   begin
+    ClearStackTrace(LStackTrace);
     GetStackTrace(@LStackTrace, StackTraceDepth, 1);
     LargeBlockCollector.Add(@LStackTrace[0], StackTraceDepth);
   end;
@@ -4876,17 +4885,21 @@ begin
           LNewSegmentSize := LMemInfo.RegionSize;
         {Attempy to reserve the address range (which will fail if another
          thread has just reserved it) and commit it immediately afterwards.}
-        if (VirtualAlloc(LNextSegmentPointer, LNewSegmentSize, MEM_RESERVE, PAGE_READWRITE) <> nil)
-          and (VirtualAlloc(LNextSegmentPointer, LNewSegmentSize, MEM_COMMIT, PAGE_READWRITE) <> nil) then
+        if VirtualAlloc(LNextSegmentPointer, LNewSegmentSize, MEM_RESERVE, PAGE_READWRITE) <> nil then
         begin
-          {Update the requested size}
-          PLargeBlockHeader(PByte(APointer) - LargeBlockHeaderSize).UserAllocatedSize := ANewSize;
-          PLargeBlockHeader(PByte(APointer) - LargeBlockHeaderSize).BlockSizeAndFlags :=
-            (PLargeBlockHeader(PByte(APointer) - LargeBlockHeaderSize).BlockSizeAndFlags + LNewSegmentSize)
-            or LargeBlockIsSegmented;
-          {Success}
-          Result := APointer;
-          Exit;
+          if VirtualAlloc(LNextSegmentPointer, LNewSegmentSize, MEM_COMMIT, PAGE_READWRITE) <> nil then
+          begin
+            {Update the requested size}
+            PLargeBlockHeader(PByte(APointer) - LargeBlockHeaderSize).UserAllocatedSize := ANewSize;
+            PLargeBlockHeader(PByte(APointer) - LargeBlockHeaderSize).BlockSizeAndFlags :=
+              (PLargeBlockHeader(PByte(APointer) - LargeBlockHeaderSize).BlockSizeAndFlags + LNewSegmentSize)
+              or LargeBlockIsSegmented;
+            {Success}
+            Result := APointer;
+            Exit;
+          end;
+          {Could not commit the memory: Release the reserved address range}
+          VirtualFree(LNextSegmentPointer, 0, MEM_RELEASE);
         end;
       end;
     end;
@@ -5323,6 +5336,7 @@ begin
 {$ifndef FullDebugMode}
           if Assigned(ACollector) then
           begin
+            ClearStackTrace(LStackTrace);
             GetStackTrace(@LStackTrace, StackTraceDepth, 1);
             ACollector.Add(@LStackTrace[0], StackTraceDepth);
           end;
@@ -5425,6 +5439,7 @@ begin
 {$ifndef FullDebugMode}
   if Assigned(ACollector) then
   begin
+    ClearStackTrace(LStackTrace);
     GetStackTrace(@LStackTrace, StackTraceDepth, 1);
     ACollector.Add(@LStackTrace[0], StackTraceDepth);
   end;
@@ -6326,6 +6341,7 @@ begin
 {$ifdef LogLockContention}
   if LDidSleep then
   begin
+    ClearStackTrace(LStackTrace);
     GetStackTrace(@LStackTrace, StackTraceDepth, 1);
     MediumBlockCollector.Add(@LStackTrace[0], StackTraceDepth);
   end;
@@ -6578,6 +6594,7 @@ begin
 {$ifdef LogLockContention}
     if LDidSleep then
     begin
+      ClearStackTrace(LStackTrace);
       GetStackTrace(@LStackTrace, StackTraceDepth, 1);
       LPSmallBlockType.BlockCollector.Add(@LStackTrace[0], StackTraceDepth);
     end;
@@ -7735,8 +7752,9 @@ begin
   finally
     if assigned(LCollector) then
     begin
+      ClearStackTrace(LStackTrace);
       GetStackTrace(@LStackTrace, StackTraceDepth, 1);
-      LPSmallBlockType.BlockCollector.Add(@LStackTrace[0], StackTraceDepth);
+      LCollector.Add(@LStackTrace[0], StackTraceDepth);
     end;
   end;
 {$endif}
@@ -9090,6 +9108,7 @@ end;
 procedure SetDefaultMMLogFileName;
 const
   LogFileExtAnsi: PAnsiChar = LogFileExtension;
+  MaxPathOverrideLength = 1023;
 var
   LEnvVarLength, LModuleNameLength: Cardinal;
   LPathOverride: array[0..2047] of AnsiChar;
@@ -9107,9 +9126,11 @@ begin
       StrLen(LogFileExtAnsi) + 1);
     {Try to read the FastMMLogFilePath environment variable}
     LEnvVarLength := GetEnvironmentVariableA('FastMMLogFilePath',
-      @LPathOverride, 1023);
-    {Does the environment variable exist? If so, override the log file path.}
-    if LEnvVarLength > 0 then
+      @LPathOverride, MaxPathOverrideLength);
+    {Does the environment variable exist? If so, override the log file path. If
+     the buffer is too small then the required size is returned instead of the
+     length: Keep the default path in that case.}
+    if (LEnvVarLength > 0) and (LEnvVarLength < MaxPathOverrideLength) then
     begin
       {Ensure that there's a trailing backslash.}
       if LPathOverride[LEnvVarLength - 1] <> '\' then
@@ -9119,9 +9140,13 @@ begin
       end;
       {Add the filename to the path override}
       ExtractFileName(@MMLogFileName[0], LPFileName, LFileNameLength);
-      System.Move(LPFileName^, LPathOverride[LEnvVarLength], LFileNameLength + 1);
-      {Copy the override path back to the filename buffer}
-      System.Move(LPathOverride, MMLogFileName, SizeOf(MMLogFileName) - 1);
+      {Keep the default path if the full name does not fit}
+      if LEnvVarLength + Cardinal(LFileNameLength) < SizeOf(MMLogFileName) then
+      begin
+        System.Move(LPFileName^, LPathOverride[LEnvVarLength], LFileNameLength + 1);
+        {Copy the override path back to the filename buffer}
+        System.Move(LPathOverride, MMLogFileName, LEnvVarLength + Cardinal(LFileNameLength) + 1);
+      end;
     end;
   end;
 end;
@@ -9395,6 +9420,7 @@ var
   LCurrentStackTrace: TStackTrace;
 begin
   {Get the current call stack}
+  ClearStackTrace(LCurrentStackTrace);
   GetStackTrace(@LCurrentStackTrace[0], StackTraceDepth, ASkipFrames);
   {Log the thread ID}
   Result := AppendStringToBuffer(CurrentThreadIDMsg, ABuffer, Length(CurrentThreadIDMsg));
@@ -9849,7 +9875,8 @@ begin
     and (PNativeUInt(PByte(APBlock) + SizeOf(TFullDebugBlockHeader) + APBlock.UserSize)^ = (not LHeaderCheckSum));
   {Is the footer and debug VMT in place? The debug VMT is only valid if the user size is greater than the size of a pointer.}
   if LFooterValid
-    and (APBlock.UserSize < SizeOf(Pointer)) or (PNativeUInt(PByte(APBlock) + SizeOf(TFullDebugBlockHeader))^ = NativeUInt(@FreedObjectVMT.VMTMethods[0])) then
+    and ((APBlock.UserSize < SizeOf(Pointer))
+      or (PNativeUInt(PByte(APBlock) + SizeOf(TFullDebugBlockHeader))^ = NativeUInt(@FreedObjectVMT.VMTMethods[0]))) then
   begin
     {Store the debug fill pattern in place of the footer in order to simplify
      checking for block modifications.}
@@ -9911,6 +9938,7 @@ begin
         or CheckFreeBlockUnmodified(Result, GetAvailableSpaceInBlock(Result) + BlockHeaderSize, boGetMem) then
       begin
         {Set the allocation call stack}
+        ClearStackTrace(PFullDebugBlockHeader(Result).AllocationStackTrace);
         GetStackTrace(@PFullDebugBlockHeader(Result).AllocationStackTrace, StackTraceDepth, 1);
 {$ifdef LogLockContention}
         if assigned(LCollector) then
@@ -9953,6 +9981,7 @@ begin
 {$ifdef LogLockContention}
         if assigned(LCollector) then
         begin
+          ClearStackTrace(LStackTrace);
           GetStackTrace(@LStackTrace, StackTraceDepth, 1);
           LCollector.Add(@LStackTrace[0], StackTraceDepth);
         end;
@@ -10069,6 +10098,7 @@ begin
         {Get the class the block was used for}
         LActualBlock.PreviouslyUsedByClass := PNativeUInt(APointer)^;
         {Set the free call stack}
+        ClearStackTrace(LActualBlock.FreeStackTrace);
         GetStackTrace(@LActualBlock.FreeStackTrace, StackTraceDepth, 1);
         {Set the thread ID of the thread that freed the block}
         LActualBlock.FreedByThread := GetThreadID;
@@ -10880,7 +10910,11 @@ function GetRegisteredMemoryLeaks: TRegisteredMemoryLeaks;
 {$ifndef FullDebugMode}
       Result[LInd].LeakAddress := AEntry.LeakAddress;
 {$else}
-      Result[LInd].LeakAddress := Pointer(PByte(AEntry.LeakAddress) + SizeOf(TFullDebugBlockHeader));
+      {Leaks registered by class or size have no address}
+      if AEntry.LeakAddress <> nil then
+        Result[LInd].LeakAddress := Pointer(PByte(AEntry.LeakAddress) + SizeOf(TFullDebugBlockHeader))
+      else
+        Result[LInd].LeakAddress := nil;
 {$endif}
       Result[LInd].LeakedClass := AEntry.LeakedClass;
 {$ifdef CheckCppObjectTypeEnabled}
@@ -12389,7 +12423,7 @@ var
   data: TStaticCollector.TCollectedData;
   i: Integer;
   LErrorMessage: array[0..32767] of AnsiChar;
-  LMessageTitleBuffer: array[0..200] of AnsiChar;
+  LMessageTitleBuffer: array[0..1023] of AnsiChar;
   LMsgPtr: PAnsiChar;
   mergedCount: Integer;
   mergedData: TStaticCollector.TCollectedData;
@@ -13243,6 +13277,16 @@ procedure CreateCleanupThread;
 var
   LThreadID: DWORD;
 begin
+  {A library is finalized while the OS holds the loader lock, which a thread
+   also needs in order to exit, so waiting for the cleanup thread would hang
+   FreeLibrary. Do without the thread: The release stacks are still emptied by
+   subsequent FreeMem calls and when the library is unloaded.}
+  if IsLibrary then
+  begin
+    {BeginThread would have set this}
+    IsMultiThread := True;
+    Exit;
+  end;
   ReleaseStackCleanupThreadTerminate := CreateEvent(nil, False, False, nil);
   if ReleaseStackCleanupThreadTerminate = 0 then
     {$ifdef BCB6OrDelphi7AndUp}System.Error(reInvalidPtr);{$else}System.RunError(reInvalidPtr);{$endif}
@@ -13368,11 +13412,11 @@ begin
       DeleteEventLog;
     {$endif}
       InstallMemoryManager;
-    end;
     {$ifdef UseReleaseStack}
-    {Release stack mechanism needs a cleanup thread}
-    CreateCleanupThread;
+      {Release stack mechanism needs a cleanup thread}
+      CreateCleanupThread;
     {$endif}
+    end;
   end;
 {$endif}
 end;

@@ -1,5 +1,29 @@
 # Changelog — FastMM4
 
+## Não lançado
+
+### Correções
+
+- `FullDebugMode` em Win64: a pilha de chamadas de um bloco reaproveitado não
+  traz mais linhas de uma alocação anterior.
+- `FullDebugMode`: um bloco liberado com o cabeçalho corrompido gera o relatório
+  de erro, em vez de Access Violation durante a verificação.
+- `FullDebugMode`: `GetRegisteredMemoryLeaks` devolve `LeakAddress = nil` para
+  vazamentos registrados por classe ou tamanho.
+- `FastMMLogFilePath` longo demais não estoura mais a pilha: o caminho é ignorado
+  e o log fica no local padrão.
+- `LogLockContention`: `ReallocMem` concorrente em blocos médios não corrompe
+  mais a memória, e o título do relatório aceita caminhos longos.
+- `UseReleaseStack` em DLL: `FreeLibrary` não trava mais. Em DLLs a thread de
+  limpeza não é criada; os blocos pendentes são liberados nas próximas chamadas a
+  `FreeMem` ou ao descarregar a DLL.
+- `ReallocMem` de bloco grande devolve os endereços reservados quando falta
+  memória para aumentar o bloco no lugar.
+
+### Testes
+
+- Novos `FastMM4DebugModeTest`, `FastMM4ReallocTest` e `dll/DllUnloadTest`.
+
 ## 4.995.1 (22 December 2026)
 
 O gerenciador de memória em si não mudou nesta versão.
