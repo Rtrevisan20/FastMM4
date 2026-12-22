@@ -12,6 +12,11 @@
   testa mais tamanhos e também o `AllocMem`.
 - Corrigido o teste de tamanhos negativos da regressão, que esperava uma exceção
   em `GetMem(-1)`; a RTL do Delphi devolve `nil`.
+- Linux (FPC): `GetMem` rejeita tamanhos que estouravam o cálculo do bloco, e o
+  tamanho pedido ao sistema não é mais truncado para 32 bits. Antes, o bloco
+  devolvido podia ser menor que o pedido.
+- Linux (FPC): `AllocMem` sempre devolve blocos grandes zerados.
+- Adicionadas às duas traduções alemãs as 11 constantes que faltavam, em inglês.
 
 ## 4.994.0 (2 November 2026)
 

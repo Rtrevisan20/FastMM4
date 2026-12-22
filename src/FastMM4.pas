@@ -1647,7 +1647,7 @@ uses
 const
   clib = 'c';
 
-function valloc(__size:size_t):pointer;cdecl;external clib name 'valloc';
+function calloc(__nmemb, __size:size_t):pointer;cdecl;external clib name 'calloc';
 procedure free(__ptr:pointer);cdecl;external clib name 'free';
 function usleep(__useconds:dword):longint;cdecl;external clib name 'usleep';
 {$endif}
@@ -3332,9 +3332,11 @@ begin
 end;
 
 {$IFNDEF MACOS}
-function VirtualAlloc(lpvAddress: Pointer; dwSize, flAllocationType, flProtect: Cardinal): Pointer; stdcall;
+function VirtualAlloc(lpvAddress: Pointer; dwSize: NativeUInt; flAllocationType, flProtect: Cardinal): Pointer; stdcall;
 begin
-  Result := valloc(dwSize);
+  {The memory must be zero filled, like that of the Windows function:
+   FastAllocMem does not clear large blocks}
+  Result := calloc(1, dwSize);
 end;
 
 function VirtualFree(lpAddress: Pointer; dwSize, dwFreeType: Cardinal): LongBool; stdcall;
@@ -4634,6 +4636,14 @@ var
   LLargeUsedBlockSize: NativeUInt;
   LOldFirstLargeBlock: PLargeBlockHeader;
 begin
+  {Refuse sizes that would be negative if signed, like the assembly language
+   version of FastGetMem does. This also ensures that the padding below cannot
+   overflow.}
+  if ASize > NativeUInt(High(NativeInt)) then
+  begin
+    Result := nil;
+    Exit;
+  end;
   {Pad the block size to include the header and granularity. We also add a
    SizeOf(Pointer) overhead so a huge block size is a multiple of 16 bytes less
    SizeOf(Pointer) (so we can use a single move function for reallocating all
