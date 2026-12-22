@@ -16,6 +16,8 @@
   tamanho pedido ao sistema não é mais truncado para 32 bits. Antes, o bloco
   devolvido podia ser menor que o pedido.
 - Linux (FPC): `AllocMem` sempre devolve blocos grandes zerados.
+- FPC 32 bits: usa a versão em Pascal das rotinas principais. A versão em assembly
+  terminava com `Runtime error 216`.
 - Adicionadas às duas traduções alemãs as 11 constantes que faltavam, em inglês.
 
 ## 4.994.0 (2 November 2026)
