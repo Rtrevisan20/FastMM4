@@ -57,18 +57,26 @@ end;
 procedure TestNegativeSizes;
 var
   P: Pointer;
+{$IFDEF FullDebugMode}
+  MM: TMemoryManagerEx;
+{$ENDIF}
 begin
   WriteLn('-- Teste 3: Tamanhos negativos (devem falhar ou ser tratados)');
+{$IFNDEF FPC}
+  { A RTL do Delphi devolve nil para tamanhos <= 0, sem chamar o FastMM }
+  P := Pointer(1);
+  GetMem(P, -1);
+  Check(P = nil, 'GetMem(-1) devolve nil');
+{$ENDIF}
 {$IFDEF FullDebugMode}
-  try
-    GetMem(P, -1);
-    Check(False, 'GetMem(-1) deveria levantar excecao em FullDebugMode');
-  except
-    on E: Exception do
-      Check(True, 'GetMem(-1) levantou excecao: ' + E.ClassName);
-  end;
+  { Chama os handlers diretamente para testar as guardas do FastMM (#104) }
+  GetMemoryManager(MM);
+  Check(MM.GetMem(-1) = nil, 'Handler GetMem(-1) devolve nil');
+  P := MM.GetMem(16);
+  Check(MM.ReallocMem(P, -1) = nil, 'Handler ReallocMem(-1) devolve nil');
+  Check(MM.FreeMem(P) = 0, 'Bloco original continua valido apos ReallocMem(-1)');
 {$ELSE}
-  Check(True, 'Pulado: FullDebugMode nao habilitado (teste de tamanho negativo)');
+  WriteLn('  Pulado: guardas do FastMM (exigem FullDebugMode)');
 {$ENDIF}
 end;
 

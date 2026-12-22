@@ -1,5 +1,18 @@
 # Changelog — FastMM4
 
+## Não lançado
+
+- Corrigida corrupção de dados em `ReallocMem` no Win32 quando quem chama já
+  tem valores na pilha x87 (issue 85 do upstream). `Move36`, `Move44`,
+  `Move52`, `Move60`, `Move68`, `MoveX16LP` e `MoveX8LP` não usam mais a FPU.
+  A opção `EnableMMX`, desligada por padrão, continua usando MMX.
+- Corrigido `AllocMem` no Win32, que devolvia memória não zerada quando as 8
+  posições da pilha x87 estavam ocupadas.
+- Corrigido o `FpuStackTest`, que carregava 8 valores e esperava 7. Ele agora
+  testa mais tamanhos e também o `AllocMem`.
+- Corrigido o teste de tamanhos negativos da regressão, que esperava uma exceção
+  em `GetMem(-1)`; a RTL do Delphi devolve `nil`.
+
 ## 4.994.0 (2 November 2026)
 
 - Corrigida compatibilidade com Delphi 7 e compiladores mais antigos.

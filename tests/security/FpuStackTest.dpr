@@ -6,19 +6,22 @@ program FpuStackTest;
 {$ENDIF}
 {$APPTYPE CONSOLE}
 
-{Regression test for the FPU stack corruption fixed in the 32-bit fixed size
- move routines Move36, Move44, Move52, Move60 and Move68 (pleriche/FastMM4
- issue 85). Those routines copied through the x87 stack with fild and fistp.
- A caller that already held values there overflowed the eight register stack,
- which corrupts the caller's values and raises an invalid operation, and the
- fix replaced the sequence with rep movsd, which touches no floating point
- state at all.
+{Regression test for the FPU stack corruption in the 32-bit move routines
+ Move36, Move44, Move52, Move60, Move68, MoveX16LP and MoveX8LP
+ (pleriche/FastMM4 issue 85). Those routines copied through the x87 stack with
+ fild and fistp. A caller that already held values there overflowed the eight
+ register stack, which corrupted the moved data and raised an invalid
+ operation. They now use integer registers only.
 
- What this checks is the property the fix restored: an upsize of a small
- block leaves the x87 stack exactly as it found it.
+ FastAllocMem had a related defect: It cleared the block by storing st(0), so it
+ returned memory that was not zeroed if all eight registers were in use.
 
- Build with -dDisable32BitSSE for the run that guards the fix:
-   fpc -B -Mdelphi -Twin32 -Pi386 -Fu../.. -dDisable32BitSSE FpuStackTest.dpr}
+ What this checks is that an upsize of a block keeps its contents and leaves
+ the x87 stack exactly as it found it.
+
+ Build with and without -DAlign16Bytes to cover both MoveX16LP and MoveX8LP.
+ The EnableMMX option is not covered: MMX shares its registers with the x87
+ stack, so that option destroys the caller's values by design.}
 
 uses
   FastMM4 in '..\..\src\FastMM4.pas',
@@ -92,6 +95,18 @@ asm
   fldz
   fldz
   fldz
+end;
+
+procedure FpuInitAndPushEight; assembler;
+asm
+  fninit
+  fldz
+  fldz
+  fldz
+  fldz
+  fldz
+  fldz
+  fldz
   fldz
 end;
 
@@ -108,7 +123,7 @@ end;
 procedure TestFpuStackAcrossUpsize;
 const
   CLowSize = 33;
-  CHighSize = 96;
+  CHighSize = 4096;
 var
   LBlock: Pointer;
   LBytes: PByteArray;
@@ -119,7 +134,7 @@ var
   LSavedControlWord: Word;
   LUpsizeCount: ShortString;
 begin
-  Say('the x87 stack across a small block upsize');
+  Say('the x87 stack across block upsizes');
   LDataKept := True;
   LAfter := 0;
   LSavedControlWord := FpuControlWord;
@@ -133,7 +148,7 @@ begin
         LBytes := LBlock;
         for LIndex := 0 to LSize - 1 do
           LBytes^[LIndex] := Byte((LIndex + LSize) and $FF);
-        ReallocMem(LBlock, LSize + 256);
+        ReallocMem(LBlock, LSize * 2 + 256);
         LBytes := LBlock;
         for LIndex := 0 to LSize - 1 do
           if LBytes^[LIndex] <> Byte((LIndex + LSize) and $FF) then
@@ -158,19 +173,67 @@ begin
   Check(FpuControlWord = LSavedControlWord, 'the control word is back as the runtime set it');
 end;
 
+procedure TestAllocMemWithFullFpuStack;
+const
+  {Covers small and medium blocks, and both ways of clearing them}
+  CSizeCount = 4100;
+var
+  LBlock: Pointer;
+  LBytes: PByteArray;
+  LSize, LIndex, LTest: Integer;
+  LAllZero, LStackKept, LNoFault: Boolean;
+  LBefore, LAfter: Word;
+  LSavedControlWord: Word;
+begin
+  Say('AllocMem with a full x87 stack');
+  LAllZero := True;
+  LStackKept := True;
+  LNoFault := True;
+  LSavedControlWord := FpuControlWord;
+  try
+    for LTest := 1 to CSizeCount do
+    begin
+      LSize := LTest;
+      if LTest > 4090 then
+        LSize := (LTest - 4090) * 3001;
+      {Leave garbage in the block that AllocMem is about to reuse}
+      GetMem(LBlock, LSize);
+      LBytes := LBlock;
+      for LIndex := 0 to LSize - 1 do
+        LBytes^[LIndex] := $AA;
+      FreeMem(LBlock);
+      {Fill the stack for every block: The defect freed a register, so it hid
+       itself from the calls that followed}
+      FpuInitAndPushEight;
+      LBefore := FpuStatusWord;
+      LBlock := AllocMem(LSize);
+      LAfter := FpuStatusWord;
+      if ((LAfter xor LBefore) and $3800) <> 0 then
+        LStackKept := False;
+      if (LAfter and $0041) <> 0 then
+        LNoFault := False;
+      LBytes := LBlock;
+      for LIndex := 0 to LSize - 1 do
+        if LBytes^[LIndex] <> 0 then
+          LAllZero := False;
+      FreeMem(LBlock);
+    end;
+  finally
+    FpuReset;
+    FpuSetControlWord(LSavedControlWord);
+  end;
+  Check(LAllZero, 'every block was zero filled');
+  Check(LStackKept, 'the stack pointer is where it was');
+  Check(LNoFault, 'no stack fault or invalid operation is flagged');
+end;
+
 {$ENDIF CPU386}
 
 begin
 {$IFDEF CPU386}
-  Say('FPU stack across the 32-bit fixed size move routines');
-  {$IFDEF Disable32BitSSE}
-  Say('built with the plain movers, which are the ones the fix repaired');
-  {$ELSE}
-  Say('note: built with the SSE movers, which never used the x87 stack, so this');
-  Say('      run exercises them and does not guard the fix for issue 85;');
-  Say('      build with -dDisable32BitSSE for the run that does');
-  {$ENDIF}
+  Say('FPU stack across the 32-bit move and clear routines');
   TestFpuStackAcrossUpsize;
+  TestAllocMemWithFullFpuStack;
   if GFailures = 0 then
   begin
     Say('all checks passed');

@@ -20,7 +20,7 @@ Free Pascal.
 | Versão | Valida que `FastMMVersion = '4.994'` |
 | Alocação básica | `GetMem`/`ReallocMem`/`FreeMem` com blocos pequenos e médios |
 | Strings e arrays | `string` e `TArray<Integer>` |
-| Tamanhos negativos | `GetMem(-1)` deve falhar em `FullDebugMode` (commit #104) |
+| Tamanhos negativos | `GetMem(-1)` devolve `nil`; em `FullDebugMode`, os handlers do FastMM rejeitam tamanhos negativos (commit #104) |
 | Tamanho zero | `GetMem(0)` não deve levantar exceção |
 | Alocação grande | 1 MB com preenchimento e liberação |
 | Alinhamento | Blocos alinhados a 8 bytes (e 16 bytes se `Align16Bytes`) |
@@ -72,7 +72,7 @@ Linux (i386 e x86-64) a cada push/pull request.
 
 - [ ] Todos os testes passam em Win32 (Delphi 12)
 - [ ] Todos os testes passam em Win64 (Delphi 12)
-- [ ] `GetMem(-1)` levanta exceção em `FullDebugMode`
+- [ ] Os handlers `GetMem(-1)` e `ReallocMem(-1)` devolvem `nil` em `FullDebugMode`
 - [ ] `FastMMVersion = '4.994'`
 - [ ] Teste de stress com 8 threads não apresenta falhas
 - [ ] Nenhum vazamento de memória na finalização (verificado com FullDebugMode)

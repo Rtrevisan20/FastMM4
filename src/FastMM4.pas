@@ -2751,16 +2751,27 @@ end;
 procedure Move36(const ASource; var ADest; ACount: NativeInt); {$ifdef fpc64bit} assembler; nostackframe; {$endif}
 asm
 {$ifdef 32Bit}
-  fild qword ptr [eax]
-  fild qword ptr [eax + 8]
-  fild qword ptr [eax + 16]
-  fild qword ptr [eax + 24]
+  {Do not use the x87 stack here: The caller may have live values on it}
+  push ebx
+  mov ecx, [eax]
+  mov ebx, [eax + 4]
+  mov [edx], ecx
+  mov [edx + 4], ebx
+  mov ecx, [eax + 8]
+  mov ebx, [eax + 12]
+  mov [edx + 8], ecx
+  mov [edx + 12], ebx
+  mov ecx, [eax + 16]
+  mov ebx, [eax + 20]
+  mov [edx + 16], ecx
+  mov [edx + 20], ebx
+  mov ecx, [eax + 24]
+  mov ebx, [eax + 28]
+  mov [edx + 24], ecx
+  mov [edx + 28], ebx
   mov ecx, [eax + 32]
   mov [edx + 32], ecx
-  fistp qword ptr [edx + 24]
-  fistp qword ptr [edx + 16]
-  fistp qword ptr [edx + 8]
-  fistp qword ptr [edx]
+  pop ebx
 {$else}
   {$ifndef unix}
 .noframe
@@ -2806,18 +2817,31 @@ end;
 procedure Move44(const ASource; var ADest; ACount: NativeInt); {$ifdef fpc64bit} assembler; nostackframe; {$endif}
 asm
 {$ifdef 32Bit}
-  fild qword ptr [eax]
-  fild qword ptr [eax + 8]
-  fild qword ptr [eax + 16]
-  fild qword ptr [eax + 24]
-  fild qword ptr [eax + 32]
+  {Do not use the x87 stack here: The caller may have live values on it}
+  push ebx
+  mov ecx, [eax]
+  mov ebx, [eax + 4]
+  mov [edx], ecx
+  mov [edx + 4], ebx
+  mov ecx, [eax + 8]
+  mov ebx, [eax + 12]
+  mov [edx + 8], ecx
+  mov [edx + 12], ebx
+  mov ecx, [eax + 16]
+  mov ebx, [eax + 20]
+  mov [edx + 16], ecx
+  mov [edx + 20], ebx
+  mov ecx, [eax + 24]
+  mov ebx, [eax + 28]
+  mov [edx + 24], ecx
+  mov [edx + 28], ebx
+  mov ecx, [eax + 32]
+  mov ebx, [eax + 36]
+  mov [edx + 32], ecx
+  mov [edx + 36], ebx
   mov ecx, [eax + 40]
   mov [edx + 40], ecx
-  fistp qword ptr [edx + 32]
-  fistp qword ptr [edx + 24]
-  fistp qword ptr [edx + 16]
-  fistp qword ptr [edx + 8]
-  fistp qword ptr [edx]
+  pop ebx
 {$else}
   {$ifndef unix}
 .noframe
@@ -2845,20 +2869,35 @@ end;
 procedure Move52(const ASource; var ADest; ACount: NativeInt); {$ifdef fpc64bit} assembler; nostackframe; {$endif}
 asm
 {$ifdef 32Bit}
-  fild qword ptr [eax]
-  fild qword ptr [eax + 8]
-  fild qword ptr [eax + 16]
-  fild qword ptr [eax + 24]
-  fild qword ptr [eax + 32]
-  fild qword ptr [eax + 40]
+  {Do not use the x87 stack here: The caller may have live values on it}
+  push ebx
+  mov ecx, [eax]
+  mov ebx, [eax + 4]
+  mov [edx], ecx
+  mov [edx + 4], ebx
+  mov ecx, [eax + 8]
+  mov ebx, [eax + 12]
+  mov [edx + 8], ecx
+  mov [edx + 12], ebx
+  mov ecx, [eax + 16]
+  mov ebx, [eax + 20]
+  mov [edx + 16], ecx
+  mov [edx + 20], ebx
+  mov ecx, [eax + 24]
+  mov ebx, [eax + 28]
+  mov [edx + 24], ecx
+  mov [edx + 28], ebx
+  mov ecx, [eax + 32]
+  mov ebx, [eax + 36]
+  mov [edx + 32], ecx
+  mov [edx + 36], ebx
+  mov ecx, [eax + 40]
+  mov ebx, [eax + 44]
+  mov [edx + 40], ecx
+  mov [edx + 44], ebx
   mov ecx, [eax + 48]
   mov [edx + 48], ecx
-  fistp qword ptr [edx + 40]
-  fistp qword ptr [edx + 32]
-  fistp qword ptr [edx + 24]
-  fistp qword ptr [edx + 16]
-  fistp qword ptr [edx + 8]
-  fistp qword ptr [edx]
+  pop ebx
 {$else}
   {$ifndef unix}
 .noframe
@@ -2912,22 +2951,39 @@ end;
 procedure Move60(const ASource; var ADest; ACount: NativeInt); {$ifdef fpc64bit} assembler; nostackframe; {$endif}
 asm
 {$ifdef 32Bit}
-  fild qword ptr [eax]
-  fild qword ptr [eax + 8]
-  fild qword ptr [eax + 16]
-  fild qword ptr [eax + 24]
-  fild qword ptr [eax + 32]
-  fild qword ptr [eax + 40]
-  fild qword ptr [eax + 48]
+  {Do not use the x87 stack here: The caller may have live values on it}
+  push ebx
+  mov ecx, [eax]
+  mov ebx, [eax + 4]
+  mov [edx], ecx
+  mov [edx + 4], ebx
+  mov ecx, [eax + 8]
+  mov ebx, [eax + 12]
+  mov [edx + 8], ecx
+  mov [edx + 12], ebx
+  mov ecx, [eax + 16]
+  mov ebx, [eax + 20]
+  mov [edx + 16], ecx
+  mov [edx + 20], ebx
+  mov ecx, [eax + 24]
+  mov ebx, [eax + 28]
+  mov [edx + 24], ecx
+  mov [edx + 28], ebx
+  mov ecx, [eax + 32]
+  mov ebx, [eax + 36]
+  mov [edx + 32], ecx
+  mov [edx + 36], ebx
+  mov ecx, [eax + 40]
+  mov ebx, [eax + 44]
+  mov [edx + 40], ecx
+  mov [edx + 44], ebx
+  mov ecx, [eax + 48]
+  mov ebx, [eax + 52]
+  mov [edx + 48], ecx
+  mov [edx + 52], ebx
   mov ecx, [eax + 56]
   mov [edx + 56], ecx
-  fistp qword ptr [edx + 48]
-  fistp qword ptr [edx + 40]
-  fistp qword ptr [edx + 32]
-  fistp qword ptr [edx + 24]
-  fistp qword ptr [edx + 16]
-  fistp qword ptr [edx + 8]
-  fistp qword ptr [edx]
+  pop ebx
 {$else}
   {$ifndef unix}
 .noframe
@@ -2959,24 +3015,43 @@ end;
 procedure Move68(const ASource; var ADest; ACount: NativeInt); {$ifdef fpc64bit} assembler; nostackframe; {$endif}
 asm
 {$ifdef 32Bit}
-  fild qword ptr [eax]
-  fild qword ptr [eax + 8]
-  fild qword ptr [eax + 16]
-  fild qword ptr [eax + 24]
-  fild qword ptr [eax + 32]
-  fild qword ptr [eax + 40]
-  fild qword ptr [eax + 48]
-  fild qword ptr [eax + 56]
+  {Do not use the x87 stack here: The caller may have live values on it}
+  push ebx
+  mov ecx, [eax]
+  mov ebx, [eax + 4]
+  mov [edx], ecx
+  mov [edx + 4], ebx
+  mov ecx, [eax + 8]
+  mov ebx, [eax + 12]
+  mov [edx + 8], ecx
+  mov [edx + 12], ebx
+  mov ecx, [eax + 16]
+  mov ebx, [eax + 20]
+  mov [edx + 16], ecx
+  mov [edx + 20], ebx
+  mov ecx, [eax + 24]
+  mov ebx, [eax + 28]
+  mov [edx + 24], ecx
+  mov [edx + 28], ebx
+  mov ecx, [eax + 32]
+  mov ebx, [eax + 36]
+  mov [edx + 32], ecx
+  mov [edx + 36], ebx
+  mov ecx, [eax + 40]
+  mov ebx, [eax + 44]
+  mov [edx + 40], ecx
+  mov [edx + 44], ebx
+  mov ecx, [eax + 48]
+  mov ebx, [eax + 52]
+  mov [edx + 48], ecx
+  mov [edx + 52], ebx
+  mov ecx, [eax + 56]
+  mov ebx, [eax + 60]
+  mov [edx + 56], ecx
+  mov [edx + 60], ebx
   mov ecx, [eax + 64]
   mov [edx + 64], ecx
-  fistp qword ptr [edx + 56]
-  fistp qword ptr [edx + 48]
-  fistp qword ptr [edx + 40]
-  fistp qword ptr [edx + 32]
-  fistp qword ptr [edx + 24]
-  fistp qword ptr [edx + 16]
-  fistp qword ptr [edx + 8]
-  fistp qword ptr [edx]
+  pop ebx
 {$else}
   {$ifndef unix}
 .noframe
@@ -3016,16 +3091,15 @@ end;
 procedure MoveX16LP(const ASource; var ADest; ACount: NativeInt); {$ifdef fpc64bit} assembler; nostackframe; {$endif}
 asm
 {$ifdef 32Bit}
+{$ifdef EnableMMX}
+  {$ifndef ForceMMX}
+  cmp UseMMX, True
+  jne @IntegerMove
+  {$endif}
   {Make the counter negative based: The last 12 bytes are moved separately}
   sub ecx, 12
   add eax, ecx
   add edx, ecx
-{$ifdef EnableMMX}
-  {$ifndef ForceMMX}
-  cmp UseMMX, True
-  jne @FPUMove
-  {$endif}
-  {Make the counter negative based: The last 12 bytes are moved separately}
   neg ecx
   jns @MMXMoveLast12
 @MMXMoveLoop:
@@ -3072,26 +3146,22 @@ asm
   ret
   {$endif}
 {$endif}
-{FPU code is only used if MMX is not forced}
+{Integer code is only used if MMX is not forced}
 {$ifndef ForceMMX}
-@FPUMove:
-  neg ecx
-  jns @FPUMoveLast12
-@FPUMoveLoop:
-  {Move a 16 byte block}
-  fild qword ptr [eax + ecx]
-  fild qword ptr [eax + ecx + 8]
-  fistp qword ptr [edx + ecx + 8]
-  fistp qword ptr [edx + ecx]
-  {Are there another 16 bytes to move?}
-  add ecx, 16
-  js @FPUMoveLoop
-@FPUMoveLast12:
-  {Do the last 12 bytes}
-  fild qword ptr [eax + ecx]
-  fistp qword ptr [edx + ecx]
-  mov eax, [eax + ecx + 8]
-  mov [edx + ecx + 8], eax
+@IntegerMove:
+  {Do not use the x87 stack here: The caller may have live values on it}
+  push esi
+  push edi
+  mov esi, eax
+  mov edi, edx
+  {Round the count up, and convert it to dwords}
+  add ecx, 3
+  and ecx, -16
+  add ecx, 12
+  shr ecx, 2
+  rep movsd
+  pop edi
+  pop esi
 {$endif}
 {$else}
   {$ifndef unix}
@@ -3142,6 +3212,11 @@ end;
 procedure MoveX8LP(const ASource; var ADest; ACount: NativeInt); {$ifdef fpc64bit} assembler; nostackframe; {$endif}
 asm
 {$ifdef 32Bit}
+{$ifdef EnableMMX}
+  {$ifndef ForceMMX}
+  cmp UseMMX, True
+  jne @IntegerMove
+  {$endif}
   {Make the counter negative based: The last 4 bytes are moved separately}
   sub ecx, 4
   {4 bytes or less? -> Use the Move4 routine.}
@@ -3149,11 +3224,6 @@ asm
   add eax, ecx
   add edx, ecx
   neg ecx
-{$ifdef EnableMMX}
-  {$ifndef ForceMMX}
-  cmp UseMMX, True
-  jne @FPUMoveLoop
-  {$endif}
 @MMXMoveLoop:
   {Move an 8 byte block}
 {$ifdef Delphi4or5}
@@ -3178,25 +3248,29 @@ asm
   mov eax, [eax + ecx]
   mov [edx + ecx], eax
   ret
-{$endif}
-{FPU code is only used if MMX is not forced}
-{$ifndef ForceMMX}
-@FPUMoveLoop:
-  {Move an 8 byte block}
-  fild qword ptr [eax + ecx]
-  fistp qword ptr [edx + ecx]
-  {Are there another 8 bytes to move?}
-  add ecx, 8
-  js @FPUMoveLoop
-  {Do the last 4 bytes}
-  mov eax, [eax + ecx]
-  mov [edx + ecx], eax
-  ret
-{$endif}
 @FourBytesOrLess:
   {Four or less bytes to move}
   mov eax, [eax]
   mov [edx], eax
+  ret
+{$endif}
+{Integer code is only used if MMX is not forced}
+{$ifndef ForceMMX}
+@IntegerMove:
+  {Do not use the x87 stack here: The caller may have live values on it}
+  push esi
+  push edi
+  mov esi, eax
+  mov edi, edx
+  {Round the count up, and convert it to dwords}
+  add ecx, 3
+  and ecx, -8
+  add ecx, 4
+  shr ecx, 2
+  rep movsd
+  pop edi
+  pop esi
+{$endif}
 {$else}
   {$ifndef unix}
 .noframe
@@ -8655,30 +8729,43 @@ asm
   lea edx, [eax + ebx]
   {ebx = $ffffffff if no block could be allocated, otherwise size rounded down
    to previous multiple of 4. If ebx = 0 then the block size is 1..4 bytes and
-   the FPU based clearing loop should not be used (since it clears 8 bytes per
+   the clearing loop should not be used (since it clears 8 bytes per
    iteration).}
   or ebx, ecx
   jz @ClearLastDWord
   {Large blocks are already zero filled}
   cmp ebx, MaximumMediumBlockSize - BlockHeaderSize
   jae @Done
+  {Do not use the x87 stack to clear the block: It may be filled with live
+   values of the caller. The string instruction is faster for bigger blocks, but
+   has a high startup cost.}
+  cmp ebx, 1024
+  jae @FillWithStringInstruction
   {Make the counter negative based}
   neg ebx
-  {Load zero into st(0)}
-  fldz
   {Clear groups of 8 bytes. Block sizes are always four less than a multiple
    of 8.}
 @FillLoop:
-  fst qword ptr [edx + ebx]
+  mov [edx + ebx], ecx
+  mov [edx + ebx + 4], ecx
   add ebx, 8
   js @FillLoop
-  {Clear st(0)}
-  ffree st(0)
-  {Correct the stack top}
-  fincstp
   {Clear the last four bytes}
 @ClearLastDWord:
   mov [edx], ecx
+  jmp @Done
+@FillWithStringInstruction:
+  push edi
+  mov edi, eax
+  {Save the result in edx}
+  mov edx, eax
+  {Get the number of dwords to clear, including the last one}
+  lea ecx, [ebx + 4]
+  shr ecx, 2
+  xor eax, eax
+  rep stosd
+  mov eax, edx
+  pop edi
 @Done:
   pop ebx
 end;
