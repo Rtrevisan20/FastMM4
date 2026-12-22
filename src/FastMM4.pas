@@ -1,6 +1,6 @@
 (*
 
-Fast Memory Manager 4.995.1
+Fast Memory Manager 4.995.2
 
 Description:
  A fast replacement memory manager for Embarcadero Delphi Win32 applications
@@ -888,6 +888,21 @@ Change log:
   - No changes to the memory manager itself.
   - The Delphi replacement borlndmm.dll project refers to the "src" folder.
   - Moved the precompiled binaries from the repository to GitHub Releases.
+   Version 4.995.2 (22 December 2026)
+  - FullDebugMode under 64-bit: The stack trace of a reused block no longer
+    contains entries left over from an older call.
+  - FullDebugMode: A freed block with a corrupted header is reported, instead
+    of causing an access violation while it is being checked.
+  - FullDebugMode: GetRegisteredMemoryLeaks returns a nil address for leaks
+    that were registered by class or size.
+  - Fixed a stack overflow when the FastMMLogFilePath environment variable is
+    too long. The default log file path is used in that case.
+  - LogLockContention: Fixed memory corruption when several threads reallocate
+    medium blocks, and a buffer that was too small for long module paths.
+  - UseReleaseStack: FreeLibrary no longer hangs when a library uses this
+    option. Libraries do not create the cleanup thread anymore.
+  - ReallocMem releases the reserved address range if there is not enough
+    memory to extend a large block in place.
 
 *)
 
@@ -1208,7 +1223,7 @@ interface
 {-------------------------Public constants-----------------------------}
 const
   {The current version of FastMM}
-  FastMMVersion = '4.995.1';
+  FastMMVersion = '4.995.2';
   {The number of small block types}
 {$ifdef Align16Bytes}
   NumSmallBlockTypes = 46;

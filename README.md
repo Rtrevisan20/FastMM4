@@ -4,7 +4,7 @@ Fast Memory Manager
 
 ![FastMM-Title.jpg with title only](images/FastMM-Title.jpg "FastMM-Title.jpg with title only")
 
-**Current version:** 4.995.1
+**Current version:** 4.995.2
 
 ## Description
 

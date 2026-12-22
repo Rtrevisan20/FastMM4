@@ -168,7 +168,7 @@ end;
 procedure TestVersion;
 begin
   WriteLn('-- Teste 8: Validacao de versao');
-  Check(FastMMVersion = '4.995.1', 'FastMMVersion = 4.995.1 (atual: ' + FastMMVersion + ')');
+  Check(FastMMVersion = '4.995.2', 'FastMMVersion = 4.995.2 (atual: ' + FastMMVersion + ')');
 end;
 
 {Confirms that FastMM is the memory manager actually in use, not merely

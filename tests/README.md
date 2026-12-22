@@ -20,7 +20,7 @@ também compilam com Free Pascal estão em `tests/security/`.
 
 | Teste | Descrição |
 |-------|-----------|
-| Versão | Valida que `FastMMVersion = '4.995.1'` |
+| Versão | Valida que `FastMMVersion = '4.995.2'` |
 | Alocação básica | `GetMem`/`ReallocMem`/`FreeMem` com blocos pequenos e médios |
 | Strings e arrays | `string` e `TArray<Integer>` |
 | Tamanhos negativos | `GetMem(-1)` devolve `nil`; em `FullDebugMode`, os handlers do FastMM rejeitam tamanhos negativos (commit #104) |
@@ -110,6 +110,6 @@ os de `tests/security/`.
 - [ ] Todos os testes passam em Win32 (Delphi 12)
 - [ ] Todos os testes passam em Win64 (Delphi 12)
 - [ ] Os handlers `GetMem(-1)` e `ReallocMem(-1)` devolvem `nil` em `FullDebugMode`
-- [ ] `FastMMVersion = '4.995.1'`
+- [ ] `FastMMVersion = '4.995.2'`
 - [ ] Teste de stress com 8 threads não apresenta falhas
 - [ ] Nenhum vazamento de memória na finalização (verificado com FullDebugMode)

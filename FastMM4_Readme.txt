@@ -13,7 +13,7 @@ DLL externos.
 
 ## Versão atual
 
-4.995.1
+4.995.2
 
 ## Uso (Delphi)
 

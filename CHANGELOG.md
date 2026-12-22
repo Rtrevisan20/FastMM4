@@ -1,6 +1,6 @@
 # Changelog — FastMM4
 
-## Não lançado
+## 4.995.2 (22 December 2026)
 
 ### Correções
 
