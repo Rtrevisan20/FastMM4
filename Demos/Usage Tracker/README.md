@@ -21,5 +21,6 @@ de memória e gera relatórios de uso.
 
 ## Observações
 
-- O Usage Tracker requer a define `UseReleaseStack` ou `LogLockContention`
-  em `FastMM4Options.inc` para funcionar plenamente.
+- O Usage Tracker funciona com as opções padrão do `FastMM4Options.inc`.
+- Em Win64, o mapa da aba gráfica mostra só os primeiros 4 GB de endereços. O
+  dump de memória mostra todos.

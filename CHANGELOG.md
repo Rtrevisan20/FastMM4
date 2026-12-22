@@ -1,5 +1,11 @@
 # Changelog — FastMM4
 
+## Não lançado
+
+- Demo `Usage Tracker` em Win64: mostra endereços completos e os nomes das DLLs,
+  ordena regiões acima de 2 GB sem erro, aceita contagens acima de 2 GB e volta a
+  exibir a seção de informações do sistema.
+
 ## 4.995.2 (22 December 2026)
 
 ### Correções

@@ -166,7 +166,9 @@ type
   TP_GlobalMemoryStatusEx = function(
     var PR_MemStatusEx: TMemoryStatusEx): LongBool; stdcall;
 
-  TSystem_Basic_Information = packed record
+  {Not packed: NtQuerySystemInformation requires the exact size, which includes
+   alignment padding under 64-bit}
+  TSystem_Basic_Information = record
     dwUnknown1: DWORD;
     uKeMaximumIncrement: ULONG;
     uPageSize: ULONG;
@@ -176,7 +178,7 @@ type
     uAllocationGranularity: ULONG;
     pLowestUserAddress: Pointer;
     pMmHighestUserAddress: Pointer;
-    uKeActiveProcessors: ULONG;
+    uKeActiveProcessors: NativeUInt;
     bKeNumberProcessors: Byte;
     bUnknown2: Byte;
     wUnknown3: Word;
@@ -305,6 +307,13 @@ begin
     Cells[2, 0] := 'Type';
     Cells[3, 0] := 'State';
     Cells[4, 0] := 'EXE/DLL';
+    {64-bit addresses and sizes need wider columns}
+    if SizeOf(Pointer) = 8 then
+    begin
+      ColWidths[0] := 120;
+      ColWidths[1] := 104;
+      ColWidths[4] := 164;
+    end;
   end;
 end;
 
@@ -317,11 +326,11 @@ procedure TfFastMMUsageTracker.SortGrid(grid: TStringgrid; PB_Nummeric: Boolean;
 
   function CompareNumeric(const S1, S2: string): Integer;
   var
-    LVal1, LVal2: Integer;
+    LVal1, LVal2: Int64;
   begin
     begin
-      LVal1 := StrToInt(S1);
-      LVal2 := StrToInt(S2);
+      LVal1 := StrToInt64(S1);
+      LVal2 := StrToInt64(S2);
       if LVal1 = LVal2 then
       begin
         Result := 0;
@@ -496,6 +505,7 @@ var
   procedure UpdateVMGraph(var AMemoryMap: TMemoryMapEx);
   var
     LInd, LIndTop, I1: Integer;
+    LLastChunk: NativeUInt;
     LChunkState: TChunkStatusEx;
     LMBI: TMemoryBasicInformation;
     LA_Char: array[0..MAX_PATH] of Char;
@@ -509,9 +519,9 @@ var
         VirtualQuery(Pointer({$ifdef WIN64}Int64{$endif}(LInd) * 65536), LMBI, SizeOf(LMBI));
         if LMBI.State = MEM_COMMIT then
         begin
-          if (GetModuleFileName(DWord(LMBI.AllocationBase), LA_Char, MAX_PATH) <> 0) then
+          if (GetModuleFileName(HMODULE(LMBI.AllocationBase), LA_Char, MAX_PATH) <> 0) then
           begin
-            if DWord(LMBI.AllocationBase) = SysInit.HInstance then
+            if HMODULE(LMBI.AllocationBase) = SysInit.HInstance then
               LChunkState := csExSysExe
             else
               LChunkState := csExSysDLL;
@@ -522,7 +532,12 @@ var
           end;
           if LMBI.RegionSize > 65536 then
           begin
-            LIndTop := (Cardinal(LMBI.BaseAddress) + Cardinal(LMBI.RegionSize)) div 65536;
+            {Get the last chunk of the region. Under 64-bit the region may extend
+             beyond the end of the map.}
+            LLastChunk := (NativeUInt(LMBI.BaseAddress) + LMBI.RegionSize - 1) div 65536;
+            if LLastChunk > NativeUInt(High(AMemoryMap)) then
+              LLastChunk := High(AMemoryMap);
+            LIndTop := LLastChunk;
             // Fill up multiple tables
             for I1 := LInd to LIndTop do
               AMemoryMap[I1] := LChunkState;
@@ -553,7 +568,7 @@ var
     begin
       with sgVMDump do
       begin
-        Cells[0, LI_I] := IntToHex(Integer(LR_Info.BaseAddress), 8);
+        Cells[0, LI_I] := IntToHex(NativeInt(LR_Info.BaseAddress), SizeOf(Pointer) * 2);
         Cells[1, LI_I] := IntToStr(LR_Info.RegionSize);
         Cells[3, LI_I] := IntToHex(Integer(LR_Info.Protect), 8);
         case LR_Info.State of
@@ -561,9 +576,9 @@ var
           MEM_Commit:
             begin
               LU_MEM_COMMIT := LU_MEM_COMMIT + LR_Info.RegionSize;
-              if (GetModuleFileName(dword(LR_Info.AllocationBase), LA_Char, MAX_PATH) <> 0) then
+              if (GetModuleFileName(HMODULE(LR_Info.AllocationBase), LA_Char, MAX_PATH) <> 0) then
               begin
-                if DWord(LR_Info.AllocationBase) = SysInit.HInstance then
+                if HMODULE(LR_Info.AllocationBase) = SysInit.HInstance then
                   Cells[2, LI_I] := 'Exe'
                 else
                   Cells[2, LI_I] := 'DLL';
@@ -572,7 +587,7 @@ var
               else
               begin
                 Cells[4, LI_I] := '';
-                Cells[2, LI_I] := 'Commited';
+                Cells[2, LI_I] := 'Committed';
               end;
             end;
 
@@ -607,7 +622,7 @@ var
     LU_StateLength: Cardinal;
     LPrevSBState, LSBState: ^TSmallBlockTypeState;
 
-    procedure UpdateBlockStatistics(c, r, current, prev: Integer);
+    procedure UpdateBlockStatistics(c, r: Integer; current, prev: NativeUInt);
     var
       s : string;
     begin
@@ -617,7 +632,8 @@ var
       else if current < prev then
         s := s + ' (-' + IntToStr(prev - current) + ')';
       sgBlockStatistics.Cells[c, r] := s;
-      sgBlockStatistics.Objects[c, r] := Pointer(current - prev);
+      {Only the sign of the change is used}
+      sgBlockStatistics.Objects[c, r] := Pointer(Ord(current > prev) - Ord(current < prev));
     end;
 
   begin
@@ -1036,7 +1052,7 @@ begin
       begin
         eState.Text := 'System Exe';
         VirtualQuery(Pointer(LChunkIndex shl 16), LMBI, SizeOf(LMBI));
-        if (GetModuleFileName(dword(LMBI.AllocationBase), LA_Char, MAX_PATH) <> 0) then
+        if (GetModuleFileName(HMODULE(LMBI.AllocationBase), LA_Char, MAX_PATH) <> 0) then
         begin
           eDLLName.Text := LA_Char;
         end;
@@ -1046,7 +1062,7 @@ begin
       begin
         eState.Text := 'System/User DLL';
         VirtualQuery(Pointer(LChunkIndex shl 16), LMBI, SizeOf(LMBI));
-        if (GetModuleFileName(dword(LMBI.AllocationBase), LA_Char, MAX_PATH) <> 0) then
+        if (GetModuleFileName(HMODULE(LMBI.AllocationBase), LA_Char, MAX_PATH) <> 0) then
         begin
           eDLLName.Text := LA_Char;
         end;
