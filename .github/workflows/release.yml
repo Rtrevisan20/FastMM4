@@ -53,27 +53,41 @@ jobs:
             exit 1
           fi
 
-      - name: Generate checksums
+      - name: Extract release notes
         run: |
-          echo "## Checksums SHA-256" > CHECKSUMS.md
-          echo "" >> CHECKSUMS.md
-          echo "Generated automatically for release ${{ steps.version.outputs.tag }}" >> CHECKSUMS.md
-          echo "" >> CHECKSUMS.md
-          # Note: Binaries are not built in this workflow; add build steps when
-          # ARM64EC/Win32/Win64 DLLs are available.
-          echo "Binaries: see FullDebugMode DLL/Precompiled/ (manually published)" >> CHECKSUMS.md
+          VERSION="${{ steps.version.outputs.version }}"
+          BASE="https://github.com/$GITHUB_REPOSITORY/blob/${{ steps.version.outputs.tag }}"
+          mkdir -p dist
+          # Only the section of this version, with relative links made absolute
+          awk -v version="$VERSION" '
+            /^## / { found = ($2 == version); next }
+            found { print }
+          ' CHANGELOG.md | sed -E "s#\]\(([A-Za-z0-9_./-]+\.md)\)#](${BASE}/\1)#g" > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section for $VERSION"
+            exit 1
+          fi
+          cat notes.md
+
+      # The debug libraries are the precompiled ones in the repository: this
+      # workflow has no Delphi to build them.
+      - name: Collect debug libraries and checksums
+        run: |
+          cp "FullDebugMode DLL/Precompiled/FastMM_FullDebugMode.dll" \
+             "FullDebugMode DLL/Precompiled/FastMM_FullDebugMode64.dll" \
+             "FullDebugMode DLL/Precompiled/libFastMM_FullDebugMode.dylib" dist/
+          cd dist
+          sha256sum -- * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+          cat SHA256SUMS.txt
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: FastMM4 ${{ steps.version.outputs.version }}
-          body_path: CHANGELOG.md
+          body_path: notes.md
+          files: dist/*
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false
-
-      - name: Upload checksums
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          files: CHECKSUMS.md
