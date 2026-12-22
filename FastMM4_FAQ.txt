@@ -97,7 +97,7 @@ Para fixar a versão, declare no `boss.json` do seu projeto:
 ```json
 {
   "dependencies": {
-    "github.com/Rtrevisan20/FastMM4": "^4.994.0"
+    "github.com/Rtrevisan20/FastMM4": "^4.995.0"
   }
 }
 ```

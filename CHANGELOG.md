@@ -1,6 +1,12 @@
 # Changelog — FastMM4
 
-## Não lançado
+## 4.995.0 (22 December 2026)
+
+> **Atenção:** os arquivos de runtime passaram da raiz para `src/`. Quem usa o
+> Boss não precisa mudar nada; quem aponta para a raiz do repositório deve ver o
+> [guia de migração](MIGRATION.md).
+
+### Correções
 
 - Corrigida corrupção de dados em `ReallocMem` no Win32 quando quem chama já
   tem valores na pilha x87 (issue 85 do upstream). `Move36`, `Move44`,
@@ -18,7 +24,20 @@
 - Linux (FPC): `AllocMem` sempre devolve blocos grandes zerados.
 - FPC 32 bits: usa a versão em Pascal das rotinas principais. A versão em assembly
   terminava com `Runtime error 216`.
-- Adicionadas às duas traduções alemãs as 11 constantes que faltavam, em inglês.
+- `FastMM4.pas` usa `Winapi.Windows` no Delphi XE2 ou superior, para compilar por
+  linha de comando sem configurar unit scope names.
+- Adicionadas a todas as traduções as constantes que faltavam. Nas duas alemãs,
+  11 delas estão em inglês.
+
+### Projeto
+
+- Runtime movido para `src/`; `boss.json` declara `"mainsrc": "src"`.
+- Adicionados testes de regressão, stress e segurança, e CI com FPC em Linux de
+  32 e 64 bits.
+- Removido o `MediumSafeUnlinkingTest`: ele testava uma proteção que só existe no
+  FastMM4-AVX e não compilava.
+- Adicionados `LICENSE`, `NOTICE`, `SECURITY.md`, `CONTRIBUTING.md` e
+  `MIGRATION.md`.
 
 ## 4.994.0 (2 November 2026)
 

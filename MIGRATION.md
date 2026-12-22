@@ -1,8 +1,8 @@
-# Guia de Migração — FastMM4 4.994.0 (estrutura `src/`)
+# Guia de Migração — FastMM4 4.995.0 (estrutura `src/`)
 
 ## O que mudou
 
-A partir da versão 4.994.0, os 6 arquivos de runtime do FastMM4 foram movidos
+A partir da versão 4.995.0, os 6 arquivos de runtime do FastMM4 foram movidos
 da raiz do repositório para a pasta `src/`. Essa mudança segue o layout
 documentado para pacotes Boss e evita que o consumidor tenha diretórios
 desnecessários (`Demos/`, `Translations/`, `Replacement BorlndMM DLL/`)
@@ -63,6 +63,6 @@ O `DCC_UnitSearchPath` resultante conterá apenas `modules\...\FastMM4\src`
 ## Versão
 
 Esta é uma mudança quebrável para quem referencia a raiz do repositório.
-Por isso, foi implementada na versão `4.994.0` com este guia de migração.
+Por isso, foi implementada na versão `4.995.0` com este guia de migração.
 Em uma versão futura maior (`5.x`), a estrutura `src/` será mantida como
 padrão definitivo.

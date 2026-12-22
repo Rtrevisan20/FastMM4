@@ -1,6 +1,6 @@
 (*
 
-Fast Memory Manager 4.994
+Fast Memory Manager 4.995
 
 Description:
  A fast replacement memory manager for Embarcadero Delphi Win32 applications
@@ -869,6 +869,21 @@ Change log:
     x86 assembly language System.AllocMem and System._ReallocMem do not block
     negative values like the PurePascal (and thus x64) code path does.
   - Added support for LLVM-based Delphi compilers (Windows ARM64EC).
+   Version 4.995 (22 December 2026)
+  - Moved the runtime files to the "src" folder.
+  - The 32-bit move routines no longer use the x87 stack. ReallocMem corrupted
+    the block contents if the caller had live values on it. (The "EnableMMX"
+    option still uses MMX.)
+  - The 32-bit FastAllocMem no longer uses the x87 stack. It returned memory
+    that was not zeroed if all eight registers were in use.
+  - Linux: Large blocks could be smaller than requested, because the size was
+    truncated to 32 bits and could overflow while it was padded.
+  - Linux: AllocMem always returns zeroed large blocks.
+  - Use the Pascal versions of the main routines on 32-bit FPC targets, since
+    the assembly language versions crash there.
+  - Use the Winapi.Windows unit under Delphi XE2 and later, so that no unit
+    scope names are needed on the command line.
+  - Added the constants that were missing from the translations.
 
 *)
 
@@ -1189,7 +1204,7 @@ interface
 {-------------------------Public constants-----------------------------}
 const
   {The current version of FastMM}
-  FastMMVersion = '4.994';
+  FastMMVersion = '4.995';
   {The number of small block types}
 {$ifdef Align16Bytes}
   NumSmallBlockTypes = 46;

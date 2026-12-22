@@ -39,18 +39,22 @@ git checkout -b feature/sua-melhoria
 
 Antes de enviar um pull request, execute os testes:
 
-```sh
-# Delphi 12 Win32
-dcc32 -NSWinapi tests\FastMM4RegressionTest.dpr
-tests\Win32\Debug\FastMM4RegressionTest.exe
+Em PowerShell, na raiz do repositório:
 
-# Delphi 12 Win64
-dcc64 -NSWinapi tests\FastMM4RegressionTest.dpr
-tests\Win64\Debug\FastMM4RegressionTest.exe
+```powershell
+$out = "$env:TEMP\fastmm4"; New-Item -ItemType Directory -Force $out | Out-Null
 
-# Teste de stress
-dcc32 -NSWinapi tests\FastMM4StressTest.dpr
-tests\Win32\Debug\FastMM4StressTest.exe
+# Win32
+dcc32 -B -CC "-NSSystem;Winapi" -Usrc -Isrc "-E$out" "-NU$out" tests\FastMM4RegressionTest.dpr
+& "$out\FastMM4RegressionTest.exe"
+dcc32 -B -CC "-NSSystem;Winapi" -Usrc -Isrc "-E$out" "-NU$out" tests\FastMM4StressTest.dpr
+& "$out\FastMM4StressTest.exe"
+
+# Win64
+dcc64 -B -CC "-NSSystem;Winapi" -Usrc -Isrc "-E$out" "-NU$out" tests\FastMM4RegressionTest.dpr
+& "$out\FastMM4RegressionTest.exe"
+dcc64 -B -CC "-NSSystem;Winapi" -Usrc -Isrc "-E$out" "-NU$out" tests\FastMM4StressTest.dpr
+& "$out\FastMM4StressTest.exe"
 ```
 
 ### 5. Envie e abra um pull request
@@ -83,15 +87,16 @@ fix: corrige tamanho negativo em GetMem no modo debug
 ## Versão e tags
 
 O FastMM4 usa [SemVer](https://semver.org/) (`MAJOR.MINOR.PATCH`).
-Tags são no formato `v4.994.0`. Não use tags `release_XXXX`.
+Tags são no formato `v4.995.0`. Não use tags `release_XXXX`.
 
 Ao preparar uma release:
 
-1. Atualize `FastMMVersion` em `src/FastMM4.pas`.
+1. Atualize `FastMMVersion` e o histórico em `src/FastMM4.pas`, e a versão
+   esperada em `tests/FastMM4RegressionTest.dpr`.
 2. Atualize o changelog em `CHANGELOG.md`.
 3. Atualize `boss.json` com a nova versão.
-4. Crie a tag anotada: `git tag -a v4.994.0 -m "FastMM4 4.994.0"`.
-5. Publique a tag e crie uma GitHub Release.
+4. Crie a tag anotada: `git tag -a v4.995.0 -m "FastMM4 4.995.0"`.
+5. Publique a tag. O workflow `release.yml` cria a GitHub Release.
 
 ## Estrutura do repositório
 

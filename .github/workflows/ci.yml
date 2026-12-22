@@ -18,11 +18,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Not built here:
-      # - tests/security/MediumSafeUnlinkingTest.dpr needs
-      #   FastMMTestMediumSafeUnlinking, which FastMM4 does not have.
-      # - FastMM4RegressionTest.dpr and FastMM4StressTest.dpr use Delphi unit
-      #   names (System.SysUtils) that FPC 3.2.2 does not have.
+      # FastMM4RegressionTest.dpr and FastMM4StressTest.dpr are not built here:
+      # they use Delphi unit names (System.SysUtils) that FPC 3.2.2 does not have.
       - name: Write test script
         run: |
           cat > fpc_tests.sh <<'EOF'

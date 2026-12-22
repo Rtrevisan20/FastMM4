@@ -4,7 +4,7 @@ Fast Memory Manager
 
 ![FastMM-Title.jpg with title only](images/FastMM-Title.jpg "FastMM-Title.jpg with title only")
 
-**Current version:** 4.994 (SemVer `4.994.0`)
+**Current version:** 4.995 (SemVer `4.995.0`)
 
 ## Description
 
@@ -46,6 +46,9 @@ for compatibility with older compilers (Delphi 4+) and existing projects.
 * Optionally reports memory leaks on program shutdown. This check can be set
   to run only if Delphi is currently running on the machine, so end users are
   not bothered by the error message.
+
+> Since version 4.995.0 the runtime files are in `src/` instead of the root of
+> the repository. See [MIGRATION.md](MIGRATION.md).
 
 ## Compatibility
 
@@ -119,7 +122,7 @@ To pin the major/minor version, add the dependency to the consuming project's
 ```json
 {
   "dependencies": {
-    "github.com/Rtrevisan20/FastMM4": "^4.994.0"
+    "github.com/Rtrevisan20/FastMM4": "^4.995.0"
   }
 }
 ```

@@ -1,7 +1,7 @@
 {
   "name": "FastMM4",
   "description": "Fast replacement memory manager for Delphi and C++ Builder applications",
-  "version": "4.994.0",
+  "version": "4.995.0",
   "homepage": "https://github.com/Rtrevisan20/FastMM4",
   "mainsrc": "src",
   "projects": [],
