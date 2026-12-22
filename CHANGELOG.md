@@ -1,5 +1,14 @@
 # Changelog — FastMM4
 
+## Não lançado
+
+- O projeto Delphi da `BorlndMM.dll` aponta para `src/` e compila sem configurar
+  o search path.
+- Os binários pré-compilados saíram do repositório e estão em
+  [GitHub Releases](https://github.com/Rtrevisan20/FastMM4/releases/tag/precompiled-1).
+- O demo `Replacement borlndmm DLL` tem um `build.bat` que compila a própria
+  `BorlndMM.dll`.
+
 ## 4.995.0 (22 December 2026)
 
 > **Atenção:** os arquivos de runtime passaram da raiz para `src/`. Quem usa o

@@ -15,6 +15,8 @@
     <DCC_MapFile>3</DCC_MapFile>
     <DCC_ImageBase>D20000</DCC_ImageBase>
     <DCC_Define>borlndmmdll;debugdll;dllforide;RELEASE</DCC_Define>
+    <DCC_IncludePath>..\..\src</DCC_IncludePath>
+    <DCC_UnitSearchPath>..\..\src</DCC_UnitSearchPath>
     <DCC_SYMBOL_PLATFORM>False</DCC_SYMBOL_PLATFORM>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -22,6 +24,8 @@
     <DCC_MapFile>3</DCC_MapFile>
     <DCC_ImageBase>D20000</DCC_ImageBase>
     <DCC_Define>borlndmmdll;debugdll;dllforide;DEBUG</DCC_Define>
+    <DCC_IncludePath>..\..\src</DCC_IncludePath>
+    <DCC_UnitSearchPath>..\..\src</DCC_UnitSearchPath>
     <DCC_SYMBOL_PLATFORM>False</DCC_SYMBOL_PLATFORM>
   </PropertyGroup>
   <ProjectExtensions>

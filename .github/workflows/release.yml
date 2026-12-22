@@ -69,16 +69,17 @@ jobs:
           fi
           cat notes.md
 
-      # The debug libraries are the precompiled ones in the repository: this
-      # workflow has no Delphi to build them.
+      # This workflow has no Delphi to build the debug libraries, so it takes them
+      # from the release that holds the precompiled binaries.
       - name: Collect debug libraries and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp "FullDebugMode DLL/Precompiled/FastMM_FullDebugMode.dll" \
-             "FullDebugMode DLL/Precompiled/FastMM_FullDebugMode64.dll" \
-             "FullDebugMode DLL/Precompiled/libFastMM_FullDebugMode.dylib" dist/
+          gh release download precompiled-1 --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern '*FastMM_FullDebugMode*'
+          grep -E '^[0-9a-f]{64}  .*FastMM_FullDebugMode' CHECKSUMS.md > dist/SHA256SUMS.txt
           cd dist
-          sha256sum -- * > ../SHA256SUMS.txt
-          mv ../SHA256SUMS.txt .
+          sha256sum --check --strict SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create Release

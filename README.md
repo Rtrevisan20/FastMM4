@@ -65,7 +65,8 @@ for compatibility with older compilers (Delphi 4+) and existing projects.
 Notes:
 
 * Precompiled `FastMM_FullDebugMode` libraries are available for Win32,
-  Win64 and macOS x86-64 under `FullDebugMode DLL/Precompiled/`. There is no
+  Win64 and macOS x86-64 in the
+  [releases](https://github.com/Rtrevisan20/FastMM4/releases). There is no
   precompiled ARM64EC/ARM64 debug library yet. The source code supports
   LLVM-based Delphi compilers (Windows ARM64EC) since 4.994, but the debug
   DLL must be built from source for ARM64EC targets.
@@ -145,7 +146,8 @@ To use `FullDebugMode`:
 
 1. Enable the option in `FastMM4Options.inc` (or pass `-DFullDebugMode`).
 2. Enable `LoadDebugDLLDynamically` and place the appropriate precompiled
-   library from `FullDebugMode DLL/Precompiled/` next to the executable, or
+   library from the [releases](https://github.com/Rtrevisan20/FastMM4/releases)
+   next to the executable (Boss does not install it), or
    build the debug library from `FullDebugMode DLL/`.
 3. Rebuild the application and run it. Leak reports and diagnostics are
    written according to the options in `FastMM4Options.inc`.

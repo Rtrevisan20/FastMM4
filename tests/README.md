@@ -54,6 +54,10 @@ dcc64 -B -CC "-NSSystem;Winapi" -Usrc -Isrc "-E$out" "-NU$out" tests\FastMM4Stre
 
 ## Como executar com FullDebugMode
 
+Baixe a `FastMM_FullDebugMode.dll` em
+[GitHub Releases](https://github.com/Rtrevisan20/FastMM4/releases) e salve-a em
+`FullDebugMode DLL/Precompiled/`.
+
 ```powershell
 $out = "$env:TEMP\fastmm4"; New-Item -ItemType Directory -Force $out | Out-Null
 

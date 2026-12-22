@@ -156,12 +156,12 @@ jobs:
 
       - name: Check for prohibited tracked binaries
         run: |
-          # DLLs and libs should not be tracked in git
-          TRACKED_DLLS=$(git ls-files '*.dll' '*.lib' 2>/dev/null || true)
-          if [ -n "$TRACKED_DLLS" ]; then
-            echo "::warning::Tracked binary files found:"
-            echo "$TRACKED_DLLS"
-            echo "Consider moving binaries to GitHub Releases."
+          # Binaries belong in GitHub Releases, see CHECKSUMS.md
+          TRACKED=$(git ls-files '*.dll' '*.lib' '*.dylib' '*.exe')
+          if [ -n "$TRACKED" ]; then
+            echo "::error::Tracked binary files found:"
+            echo "$TRACKED"
+            exit 1
           fi
 
       - name: Check line endings consistency

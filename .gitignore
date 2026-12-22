@@ -37,11 +37,9 @@
 *.tds
 *.dcu
 *.lib
+*.dylib
 
-# Tracked binaries to be moved to GitHub Releases (do not re-track)
-# See https://github.com/Rtrevisan20/FastMM4/releases for precompiled binaries.
-# FullDebugMode DLL/Precompiled/*.dll
-# Replacement BorlndMM DLL/*/Precompiled/*.dll
+# The precompiled binaries are in GitHub Releases, see CHECKSUMS.md
 
 # Empty/obsolete files
 *.info.plist

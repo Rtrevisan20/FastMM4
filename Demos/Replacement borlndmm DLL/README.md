@@ -1,27 +1,29 @@
 # Demo: Replacement borlndmm DLL
 
-Este demo demonstra como substituir o `borlndmm.dll` padrão pelo FastMM4,
-permitindo que aplicações legacy usem o FastMM4 sem modificação de código.
+Este demo mostra uma aplicação que usa `ShareMem` com uma `BorlndMM.dll` baseada
+no FastMM4 em FullDebugMode, no lugar da DLL padrão do Delphi.
 
 ## Estrutura
 
 | Arquivo | Descrição |
 |---------|-----------|
-| `FullDebugModeDemo.dpr` | Demo em FullDebugMode |
-| `BorlndMM.dll` | DLL pré-compilada de substituição |
-| `FastMM_FullDebugMode.dll` | DLL de debug pré-compilada |
+| `FullDebugModeDemo.dpr` | Aplicação de demonstração (VCL, Win32) |
+| `DemoForm.pas` / `.dfm` | Formulário principal |
+| `build.bat` | Compila a aplicação e a `BorlndMM.dll` |
+
+A `BorlndMM.dll` é compilada a partir de `Replacement BorlndMM DLL/Delphi/`.
 
 ## Como construir
 
-1. Adicione o diretório `src/` ao caminho de busca do compilador
-   (`DCC_UnitSearchPath`) ou copie os arquivos de `src/` para o diretório do demo.
-2. Abra os projetos no Delphi 12.
-3. Compile para Win32 ou Win64.
+1. Baixe a `FastMM_FullDebugMode.dll` em
+   [GitHub Releases](https://github.com/Rtrevisan20/FastMM4/releases) e salve-a em
+   `FullDebugMode DLL/Precompiled/`, a partir da raiz do repositório.
+2. Abra o "RAD Studio Command Prompt" e execute `build.bat` nesta pasta.
+3. Execute `bin\FullDebugModeDemo.exe`.
 
 ## Observações
 
-- Os binários pré-compilados (`BorlndMM.dll`, `FastMM_FullDebugMode.dll`)
-  estão incluídos para referência. Para uso em produção, recompile a partir
-  do código-fonte em `src/`.
-- Para FullDebugMode, defina `FullDebugMode` e `LoadDebugDLLDynamically`
-  em `FastMM4Options.inc`.
+- O demo é somente Win32.
+- A `BorlndMM.dll`, a `FastMM_FullDebugMode.dll` e o executável precisam ficar na mesma pasta; o `build.bat` já faz
+  isso em `bin\`.
+- O relatório de vazamentos ao fechar só aparece com o Delphi aberto.
