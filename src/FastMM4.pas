@@ -1,6 +1,6 @@
 (*
 
-Fast Memory Manager 4.995.2
+Fast Memory Manager 4.995.3
 
 Description:
  A fast replacement memory manager for Embarcadero Delphi Win32 applications
@@ -903,6 +903,13 @@ Change log:
     option. Libraries do not create the cleanup thread anymore.
   - ReallocMem releases the reserved address range if there is not enough
     memory to extend a large block in place.
+   Version 4.995.3 (23 December 2026)
+  - macOS: Fixed the year and month in the error log, and an access violation
+    when the operating system is out of memory. (Not tested on macOS.)
+  - Usage Tracker demo: Fixed truncated addresses, sorting and block counts
+    under 64-bit.
+  - Converted the old Delphi 2007 projects to the current project format.
+  - Removed unused conditional defines and a redundant assignment.
 
 *)
 
@@ -1214,7 +1221,7 @@ interface
 {-------------------------Public constants-----------------------------}
 const
   {The current version of FastMM}
-  FastMMVersion = '4.995.2';
+  FastMMVersion = '4.995.3';
   {The number of small block types}
 {$ifdef Align16Bytes}
   NumSmallBlockTypes = 46;
