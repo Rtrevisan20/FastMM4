@@ -13,11 +13,10 @@ de memória e gera relatórios de uso.
 
 ## Como construir
 
-1. Adicione o diretório `src/` ao caminho de busca do compilador
-   (`DCC_UnitSearchPath`) ou copie os arquivos de `src/` para o diretório do demo.
-2. Abra `UsageTrackerDemo.dproj` no Delphi 12.
-3. Compile para Win32 ou Win64.
-4. Execute `UsageTrackerDemo.exe`.
+1. Abra `UsageTrackerDemo.dproj` no Delphi 12. O projeto já aponta para `src/`.
+2. Compile para Win32 ou Win64.
+3. Execute `UsageTrackerDemo.exe`, criado em `<plataforma>\<configuração>`, por
+   exemplo `Win32\Debug`.
 
 ## Observações
 

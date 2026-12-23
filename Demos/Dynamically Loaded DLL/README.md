@@ -15,11 +15,12 @@ principal e a DLL.
 
 ## Como construir
 
-1. Adicione o diretório `src/` ao caminho de busca do compilador (`DCC_UnitSearchPath`)
-   ou copie os arquivos de `src/` para o diretório do demo.
-2. Abra `DynamicallyLoadedDLLDemo.groupproj` no Delphi 12.
-3. Compile os projetos `TestApplication` e `TestDLL` para Win32 ou Win64.
-4. Execute `TestApplication.exe`.
+1. Abra `DynamicallyLoadedDLLDemo.groupproj` no Delphi 12. Os projetos já apontam
+   para `src/`.
+2. Compile os projetos `TestApplication` e `TestDLL` para a mesma plataforma
+   (Win32 ou Win64) e configuração.
+3. Execute `TestApplication.exe`, criado junto com a DLL em
+   `<plataforma>\<configuração>`, por exemplo `Win32\Debug`.
 
 ## Observações
 

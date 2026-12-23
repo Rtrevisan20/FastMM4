@@ -5,6 +5,10 @@
 - Demo `Usage Tracker` em Win64: mostra endereços completos e os nomes das DLLs,
   ordena regiões acima de 2 GB sem erro, aceita contagens acima de 2 GB e volta a
   exibir a seção de informações do sistema.
+- Os projetos `UsageTrackerDemo`, `TestApplication`, `TestDLL` e `BorlndMM` usam o
+  formato atual de `.dproj` e compilam no Delphi 12, também pelo MSBuild. Os três
+  primeiros aceitam Win32 e Win64. A saída fica em `<plataforma>\<configuração>`.
+  Os novos `.dproj` não abrem no Delphi 2007.
 
 ## 4.995.2 (22 December 2026)
 
