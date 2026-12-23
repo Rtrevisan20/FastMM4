@@ -948,9 +948,6 @@ interface
       {$define Delphi4or5}
     {$endif}
   {$endif}
-  {$ifdef ver180}
-    {$define BDS2006}
-  {$endif}
   {$define 32Bit}
   {$ifndef Delphi4or5}
     {$if SizeOf(Pointer) = 8}
@@ -967,14 +964,8 @@ interface
       {$define SupportsYieldProcessor}
     {$ifend}
     {$define BCB6OrDelphi6AndUp}
-    {$ifndef BCB}
-      {$define Delphi6AndUp}
-    {$endif}
     {$ifndef Delphi6}
       {$define BCB6OrDelphi7AndUp}
-      {$ifndef BCB}
-        {$define Delphi7AndUp}
-      {$endif}
       {$ifndef BCB}
         {$ifndef Delphi7}
           {$ifndef Delphi2005}
@@ -4958,9 +4949,6 @@ begin
       Result := FastGetMem(ANewSize);
       if Result <> nil then
       begin
-        {Still a large block? -> Set the user size}
-        if ANewSize > (MaximumMediumBlockSize - BlockHeaderSize) then
-          PLargeBlockHeader(PByte(APointer) - LargeBlockHeaderSize).UserAllocatedSize := ANewSize;
         {Move the data across}
 {$ifdef UseCustomVariableSizeMoveRoutines}
 {$ifdef Align16Bytes}

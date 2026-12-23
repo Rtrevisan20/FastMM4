@@ -104,7 +104,7 @@ end;
 
 procedure TestAlignment;
 var
-  P8, P16: Pointer;
+  P8{$IFDEF Align16Bytes}, P16{$ENDIF}: Pointer;
 begin
   WriteLn('-- Teste 6: Alinhamento de blocos');
   GetMem(P8, 32);
@@ -196,8 +196,6 @@ begin
   end;
 end;
 
-var
-  P: Pointer;
 begin
   WriteLn('========================================');
   WriteLn('  FastMM4 Regression Test Suite');

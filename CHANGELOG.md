@@ -9,6 +9,10 @@
   formato atual de `.dproj` e compilam no Delphi 12, também pelo MSBuild. Os três
   primeiros aceitam Win32 e Win64. A saída fica em `<plataforma>\<configuração>`.
   Os novos `.dproj` não abrem no Delphi 2007.
+- macOS: a data no log de erros sai com o ano e o mês corretos, e a falta de memória
+  é informada ao gerenciador em vez de causar uma falha de acesso. Correção sem
+  teste em macOS.
+- Removidos defines e variáveis sem uso.
 
 ## 4.995.2 (22 December 2026)
 

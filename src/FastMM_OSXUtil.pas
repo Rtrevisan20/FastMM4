@@ -197,8 +197,8 @@ begin
   T := TV.tv_sec;
   localtime_r(T, UT);
 
-  lpSystemTime.wYear := UT.tm_year;
-  lpSystemTime.wMonth := UT.tm_mon;
+  lpSystemTime.wYear := UT.tm_year + 1900; //tm_year counts from 1900
+  lpSystemTime.wMonth := UT.tm_mon + 1; //tm_mon is zero based
   lpSystemTime.wDayOfWeek := UT.tm_wday;
   lpSystemTime.wDay := UT.tm_mday;
   lpSystemTime.wHour := UT.tm_hour;
@@ -291,11 +291,14 @@ begin
     AllocSize := dwSize - (dwSize mod PageSize) + PageSize;
 
     Result := mmap(lpvAddress, AllocSize, PROT_NONE, MAP_PRIVATE or MAP_ANON, -1, 0);
+    if Result = MAP_FAILED then
+      Result := nil;
     Exit;
   end;
 
   Result := malloc(dwSize);
-  FillChar(Result^, dwSize, 0);
+  if Result <> nil then
+    FillChar(Result^, dwSize, 0);
   //Result := valloc(dwSize);
 
 

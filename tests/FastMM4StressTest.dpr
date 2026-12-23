@@ -52,7 +52,6 @@ var
   I: Integer;
   Blocks: TArray<Pointer>;
   J: Integer;
-  P: Pointer;
   S: string;
 begin
   SetLength(Blocks, 50);
@@ -115,7 +114,7 @@ end;
 var
   Threads: TArray<TThread>;
   I, ThreadCount, Iterations: Integer;
-  StartTime: Int64;
+  StartTime: UInt64;
 begin
   WriteLn('========================================');
   WriteLn('  FastMM4 Stress Test');
