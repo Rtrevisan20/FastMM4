@@ -34,6 +34,7 @@
     <DCC_Namespace>System;System.Win;Winapi;Vcl;$(DCC_Namespace)</DCC_Namespace>
     <Manifest_File>None</Manifest_File>
     <SkipResGeneration>true</SkipResGeneration>
+    <BRCC_OutputDir>.\$(Platform)\$(Config)\</BRCC_OutputDir>
     <DCC_ImageBase>00D20000</DCC_ImageBase>
     <DCC_MapFile>3</DCC_MapFile>
     <DCC_SYMBOL_PLATFORM>false</DCC_SYMBOL_PLATFORM>
